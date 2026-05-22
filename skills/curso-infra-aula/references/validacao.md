@@ -1,16 +1,20 @@
-# Validação De Aula
+# Validacao De Aula
 
 Load antes de entregar arquivos de aula.
 
-## Checks De Conteúdo
+## Checks De Conteudo
 
 - O README explica a ideia central em uma frase.
-- Todo termo técnico importante foi definido na primeira aparição.
-- Há problema real, conceito, exemplo, erro comum, validação e conclusão prática.
-- A transcrição não foi copiada literalmente.
-- Comandos, portas, paths, versões, serviços e riscos foram preservados quando existiam.
-- Não há aviso externo ou justificativa de uso sem pedido explícito.
-- Português está claro e sem jargão solto.
+- Todo termo tecnico importante foi definido na primeira aparicao.
+- Ha problema real, conceito, exemplo, erro comum, validacao e conclusao pratica.
+- A transcricao nao foi copiada literalmente.
+- Comandos, portas, paths, versoes, servicos e riscos foram preservados quando existiam.
+- O mapa didatico combina com a aula: `decision-map`, `mind-map`, `concept-map` ou `diagram-flow`.
+- Se houver decisao operacional, `decision-map` aparece no README/HTML ou ha justificativa clara.
+- Se a aula antiga divergir da pratica atual do Patrick, a divergencia esta explicita.
+- Precos antigos aparecem como contexto historico, nao como preco atual, salvo se verificados no painel atual.
+- Nao ha aviso externo ou justificativa de uso sem pedido explicito.
+- Portugues esta claro e sem jargao solto.
 
 ## Checks De HTML/CSS/JS
 
@@ -20,25 +24,33 @@ Rode na pasta da aula:
 node --check .\site.js
 ```
 
-Busque dependência externa:
+Busque dependencia externa:
 
 ```powershell
 rg -n "https?://|cdn|unpkg|jsdelivr|react|vite|tailwind" .\index.html .\styles.css .\site.js
 ```
 
-Procure mojibake:
+Procure caracteres quebrados obvios:
 
 ```powershell
-rg -n "Ã|Â|�|\\?\\?" .\README.md .\index.html .\styles.css .\site.js
+rg -n "\\?\\?|M.dulo|Configura..o|produ..o|valida..o" .\README.md .\index.html .\styles.css .\site.js
 ```
 
-Verifique se há reduced motion:
+Procure padroes que precisam de revisao:
+
+```powershell
+rg -n "mapa mental|mind-map|manager00|Debian 12|preco|IPv4|SSH" .\README.md .\index.html .\styles.css .\site.js
+```
+
+Esse `rg` nao e falha automatica. Ele aponta termos que precisam de contexto: talvez estejam corretos, talvez estejam antigos sem explicacao.
+
+Verifique se ha reduced motion:
 
 ```powershell
 rg -n "prefers-reduced-motion" .\styles.css
 ```
 
-## Ícones SVG
+## Icones SVG
 
 1. Liste todos os usos:
 
@@ -48,34 +60,35 @@ rg -n "infra\\.svg#([a-z0-9-]+)" .\index.html
 
 2. Compare os ids com `assets/icons/infra.svg`.
 3. Para tecnologia concreta, confirme se existe logo real no sprite.
-4. Se faltar, registre pendência de adicionar SVG local; não troque por CDN.
+4. Se faltar, registre pendencia de adicionar SVG local; nao troque por CDN.
 
 ## Links Internos
 
 Verifique:
 
 - `README.md` existe se o HTML aponta para ele.
-- `styles.css` e `site.js` estão no mesmo diretório do `index.html`, salvo exceção explícita.
-- links de navegação apontam para arquivos existentes.
+- `styles.css` e `site.js` estao no mesmo diretorio do `index.html`, salvo excecao explicita.
+- links de navegacao apontam para arquivos existentes.
 - caminho relativo do sprite considera a profundidade real da pasta.
+- aula anterior/proxima existem quando a navegacao sequencial aparece.
 
 ## Responsividade
 
 Teste pelo menos:
 
-- 320 px: sem scroll horizontal, texto não estoura botão/card;
-- 768 px: grids não ficam espremidos;
-- 1280 px: leitura não estica demais;
-- reduced motion: página mantém estado final sem animação essencial.
+- 320 px: sem scroll horizontal, texto nao estoura botao/card;
+- 768 px: grids nao ficam espremidos;
+- 1280 px: leitura nao estica demais;
+- reduced motion: pagina mantem estado final sem animacao essencial.
 
-Ordem fixa para validação visual:
+Ordem fixa para validacao visual:
 
-1. Use Codex Browser/Preview quando a sessão expuser ferramenta callable de abrir página/screenshot.
-2. Se a ferramenta não aparecer depois de uma busca objetiva, use Chrome local em modo headless com screenshot. Não rode uma peregrinação por Playwright.
-3. Playwright só entra se já estiver instalado no projeto ou no runtime Node disponível. Não instale dependência só para validar aula estática.
+1. Use Codex Browser/Preview quando a sessao expuser ferramenta callable de abrir pagina/screenshot.
+2. Se a ferramenta nao aparecer depois de uma busca objetiva, use Chrome local em modo headless com screenshot. Nao rode uma peregrinacao por Playwright.
+3. Playwright so entra se ja estiver instalado no projeto ou no runtime Node disponivel. Nao instale dependencia so para validar aula estatica.
 4. Gere pelo menos um screenshot mobile e um desktop.
-5. Se o screenshot indicar possível estouro, meça `document.documentElement.scrollWidth` contra `window.innerWidth` por Chrome DevTools Protocol ou ajuste CSS e gere novo screenshot.
-6. No relatório, declare o método usado: Codex Browser/Preview, Chrome headless ou validação manual.
+5. Se o screenshot indicar possivel estouro, meca `document.documentElement.scrollWidth` contra `window.innerWidth` por Chrome DevTools Protocol ou ajuste CSS e gere novo screenshot.
+6. No relatorio, declare o metodo usado: Codex Browser/Preview, Chrome headless ou validacao manual.
 
 Comando base no Windows quando cair para Chrome headless:
 
@@ -87,29 +100,38 @@ $uri = ([Uri]$page).AbsoluteUri
 & $chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1365,1100 --screenshot="$env:TEMP\curso-infra-desktop.png" $uri
 ```
 
-## Gate De Índices
+## Gate De Indices
 
-Só atualizar índices quando:
+So atualizar indices quando:
 
 - README validado;
-- HTML abre sem erro óbvio;
+- HTML abre sem erro obvio;
 - links internos conferidos;
-- status da aula não é rascunho invisível.
+- status da aula nao e rascunho invisivel.
 
-Se a aula ainda está em revisão, entregue a pasta isolada e liste índice pendente.
+Se a aula ainda esta em revisao, entregue a pasta isolada e liste indice pendente.
+
+Padrao:
+
+- Home: pagina simples de navegacao geral ate existir conteudo consolidado.
+- Curso: pagina simples de modulos ate o curso ter sintese.
+- Modulo: pagina simples de aulas ate haver READMEs suficientes para resumir o modulo.
+- Aula: pagina rica e interativa quando a aula for processada.
 
 ## Resultado De Entrega
 
 Reporte em formato objetivo:
 
 ```markdown
-Validações:
-- node --check site.js: passou/falhou/não aplicável
-- dependências externas: nenhuma/encontradas
-- ícones SVG: todos existem/pendências
+Validacoes:
+- node --check site.js: passou/falhou/nao aplicavel
+- dependencias externas: nenhuma/encontradas
+- icones SVG: todos existem/pendencias
+- mapa didatico: tipo escolhido e motivo
+- aula original vs pratica atual: nao aplicavel/explicita
 - mojibake: nenhum/encontrado
 - reduced motion: presente/ausente
 - responsividade: verificada em ...
 ```
 
-Não escreva "validado" se algum check não rodou.
+Nao escreva "validado" se algum check nao rodou.

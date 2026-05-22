@@ -4,7 +4,7 @@ Load ao gerar `index.html`, `styles.css` e `site.js`.
 
 ## Regra Central
 
-O HTML é uma revisão visual/interativa do README. Ele não vende a aula; ele ajuda o aluno a lembrar, testar e decidir.
+O HTML e uma revisao visual/interativa do README. Ele nao vende a aula; ele ajuda o aluno a lembrar, testar e decidir.
 
 ## Arquivos
 
@@ -17,7 +17,7 @@ styles.css
 site.js
 ```
 
-Live longa ou aula excepcionalmente densa pode virar multipágina:
+Live longa ou aula excepcionalmente densa pode virar multipagina:
 
 ```text
 index.html
@@ -27,44 +27,74 @@ styles.css
 site.js
 ```
 
-Critério para multipágina: mais de um grande eixo conceitual, muitos labs independentes ou revisão acima de 12 minutos em página única.
+Criterio para multipagina: mais de um grande eixo conceitual, muitos labs independentes ou revisao acima de 12 minutos em pagina unica.
 
-## Ordem Da Página
+## Ordem Da Pagina
 
-1. `hero`: comando mental, título, subtítulo, módulo, resultado e risco.
-2. `summary-60s`: três pontos que o aluno precisa lembrar.
-3. `mind-map`: relações entre entidades.
-4. `concept-list`: termos definidos sem jargão solto.
-5. `lab-principal`: passos verificáveis e resultado esperado.
-6. `diagram-flow`: fluxo visual, topologia ou dependência.
-7. `checklist`: itens marcáveis com progresso.
-8. `recap`: decisões, riscos e sinais de entendimento.
-9. `source-box`: origem da aula e próximos estudos.
+1. `hero`: comando mental, titulo, subtitulo, modulo, resultado e risco.
+2. `summary-60s`: tres pontos que o aluno precisa lembrar.
+3. `mapa-didatico`: mapa de decisao, mapa mental, mapa conceitual ou fluxo, conforme a aula.
+4. `concept-list`: termos definidos sem jargao solto.
+5. `lab-principal`: passos verificaveis e resultado esperado.
+6. `diagram-flow`: fluxo visual, topologia ou dependencia.
+7. `checklist`: itens marcaveis com progresso.
+8. `recap`: decisoes, riscos e sinais de entendimento.
+9. `source-box`: origem da aula e proximos estudos.
+
+## Escolha Do Mapa Didatico
+
+Nao existe um unico mapa padrao para todas as aulas. Escolha pelo que o aluno precisa internalizar.
+
+| Tipo | Use quando | Exemplo |
+|---|---|---|
+| `decision-map` | A aula ensina uma decisao operacional ou tradeoff | escolher VPS, regiao, Debian, SSH, backup, IPv4, nome da maquina |
+| `mind-map` | A aula organiza conceitos em torno de um tema | o que existe dentro de uma VPS |
+| `concept-map` | A aula mostra relacao nomeada ou dependencia | DNS aponta para IP, proxy recebe trafego, app usa banco |
+| `diagram-flow` | A aula mostra sequencia, topologia ou causa e efeito | request -> Traefik -> app -> banco -> logs |
+
+`decision-map` e o padrao para aulas de configuracao, compra, provisionamento, seguranca e operacao, porque o aluno precisa decidir e entender o custo da decisao.
 
 ## Interatividade Que Paga Aluguel
 
-Use interação quando ela ensinar uma destas coisas:
+Use interacao quando ela ensinar uma destas coisas:
 
-- estado: serviço parado, subindo, saudável, falhando;
-- sequência: passo atual do lab;
-- causa e efeito: trocar configuração altera resultado;
-- comparação: teste vs homologação vs produção;
-- decisão: verde, amarelo, vermelho;
-- recuperação: checklist persistido.
+- estado: servico parado, subindo, saudavel, falhando;
+- sequencia: passo atual do lab;
+- causa e efeito: trocar configuracao altera resultado;
+- comparacao: teste vs homologacao vs producao;
+- decisao: verde, amarelo, vermelho;
+- custo: preco base + IPv4 + backup + extra;
+- recuperacao: checklist persistido.
 
-Evite botão que só muda cor sem ensinar nada.
+Evite botao que so muda cor sem ensinar nada.
+
+## Aula Original Vs Pratica Atual No HTML
+
+Quando houver divergencia, a pagina precisa mostrar isso visualmente:
+
+- badge "aula original" para o que veio do video;
+- badge "pratica atual" para a decisao do Patrick;
+- explicacao curta do tradeoff;
+- destaque do que seguir hoje.
+
+Exemplos:
+
+- Debian 12 no video, Debian 13 na pratica atual.
+- `manager00` no video, `manager01` como padrao atual.
+- Preco do video de 2023, preco atual vindo do painel.
+- SSH key no painel como decisao consciente quando a chave cadastrada e publica e controlada.
 
 ## JavaScript
 
-Use JavaScript simples, sem módulos e sem dependência externa.
+Use JavaScript simples, sem modulos e sem dependencia externa.
 
-Padrões:
+Padroes:
 
 - envolver em IIFE;
 - usar `querySelector`/`querySelectorAll`;
 - tolerar elemento ausente;
 - proteger `localStorage` com `try/catch`;
-- não depender de rede;
+- nao depender de rede;
 - atualizar textos com `aria-live` quando o estado mudar;
 - rodar `node --check site.js`.
 
@@ -74,13 +104,13 @@ Use tokens do design system no `:root`. Preserve:
 
 - fundo escuro terminal;
 - monospace local;
-- radius máximo 8px;
-- foco visível;
-- hit target confortável;
-- layout legível em 320 px;
+- radius maximo 8px;
+- foco visivel;
+- hit target confortavel;
+- layout legivel em 320 px;
 - `@media (prefers-reduced-motion: reduce)`.
 
-Não usar fonte remota, CDN, framework, Tailwind runtime, React, Vite ou build step.
+Nao usar fonte remota, CDN, framework, Tailwind runtime, React, Vite ou build step.
 
 ## Command Blocks
 
@@ -88,33 +118,33 @@ Quando houver comando, sempre inclua:
 
 1. contexto antes do comando;
 2. bloco de comando;
-3. saída esperada ou como validar;
-4. erro comum se a saída não aparecer.
+3. saida esperada ou como validar;
+4. erro comum se a saida nao aparecer.
 
 Exemplo:
 
 ```html
 <pre class="command-block"><code>docker service ls</code></pre>
-<p>Validação: o serviço aparece com réplicas no formato <code>1/1</code>.</p>
+<p>Validacao: o servico aparece com replicas no formato <code>1/1</code>.</p>
 ```
 
-## Acessibilidade Básica
+## Acessibilidade Basica
 
 - `html lang="pt-BR"`.
 - `meta viewport`.
 - skip link.
-- botões reais para ações.
-- ícones decorativos com `aria-hidden="true"`.
-- labels visíveis ou texto adjacente para ícones.
-- foco visível em botões, links e inputs.
-- feedback textual para mudanças de estado.
+- botoes reais para acoes.
+- icones decorativos com `aria-hidden="true"`.
+- labels visiveis ou texto adjacente para icones.
+- foco visivel em botoes, links e inputs.
+- feedback textual para mudancas de estado.
 
-## Critério De Pronto
+## Criterio De Pronto
 
-A página está pronta quando:
+A pagina esta pronta quando:
 
 - abre por `file://` e servidor HTTP simples;
-- revisa o conteúdo em 8 a 12 minutos;
-- tem pelo menos uma interação prática;
-- nenhuma interação depende de build ou rede;
-- o aluno consegue responder: "o que isso evita?", "como valido?", "qual erro comum?".
+- revisa o conteudo em 8 a 12 minutos;
+- tem pelo menos uma interacao pratica;
+- nenhuma interacao depende de build ou rede;
+- o aluno consegue responder: "o que isso evita?", "como valido?", "qual erro comum?", "qual decisao eu tomo agora?".

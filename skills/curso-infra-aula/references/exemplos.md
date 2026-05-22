@@ -1,83 +1,88 @@
 # Exemplos
 
-Load quando precisar calibrar formato ou mostrar ao usuário como a skill opera.
+Load quando precisar calibrar formato ou mostrar ao usuario como a skill opera.
 
 ## Exemplo De Intake
 
 Input:
 
 ```text
-Curso: Configuração da VPS
-Módulo: OPSVPS
-Aula: 04
-Título: Docker Swarm na prática
-Descrição: entender por que usar Swarm antes de instalar aplicações.
-Transcrição: [texto colado]
-Observações: professor fala de manager, worker, Portainer e risco de atualizar produção.
+Curso: Configuracao da VPS
+Modulo: OPSVPS01 - Hetzner
+Aula: OPSVPS0103
+Titulo: Criando uma VPS na Hetzner
+Descricao: criar a VPS usando recursos previamente alocados.
+Transcricao: [texto colado]
+Observacoes: professor usa Debian 12 e manager00; Patrick esta usando Debian 13 e quer manager01.
 ```
 
-Interpretação:
+Interpretacao:
 
 ```text
-Pasta proposta: 1-configuracao-vps-opsvps/04-docker-swarm-na-pratica/
-Tipo: aula normal de página única
+Pasta proposta: 1-configuracao-vps-opsvps/02-hetzner/03-opsvps0103-criando-uma-vps-na-hetzner/
+Tipo: aula normal de pagina unica
 README primeiro: sim
-Interação HTML provável: diagrama manager -> service -> worker + checklist de validação
-Ícones: docker, portainer, vps, network, healthcheck
+Mapa didatico: decision-map
+Por que: a aula e uma sequencia de escolhas operacionais
+Interacao HTML provavel: simulador de decisao da VPS + custo base/IPv4/backup + checklist
+Icones: vps, network, backup, lock, docker
+Original vs atual: Debian 12 vs Debian 13; manager00 vs manager01
 ```
 
 ## Exemplo De README Fragmento
 
-```markdown
+````markdown
 ## Ideia central
 
-Docker Swarm é o modo do Docker para coordenar containers como serviços, em vez de tratar cada container como uma peça solta.
+Criar uma VPS nao e so clicar em "comprar servidor". Cada escolha define custo, seguranca, latencia e facilidade de manter o ambiente depois.
 
-## Problema que isso evita
+## Aula original vs pratica atual
 
-- Instalar aplicação sem saber onde ela está rodando.
-- Atualizar serviço sem entender réplicas, tasks e rollback.
-- Confundir "container subiu" com "serviço está saudável".
+- Aula original: o professor usa Debian 12 e mostra a maquina como `manager00`.
+- Pratica atual do Patrick: usar Debian 13 e nomear a primeira maquina como `manager01`.
+- Por que mudou: Debian 13 e a versao atual disponivel no painel; `manager01` fica mais natural para numeracao humana.
+- Regra para seguir hoje: usar Debian 13 quando for a imagem estavel do provedor e manter nomes consistentes no Swarm.
 
-## Conceitos
+## Mapa didatico
 
-### Service
+Tipo: `decision-map`
 
-O que é: a definição do que deve ficar rodando no Swarm.
-Por que importa: você não pede "sobe um container qualquer"; você declara o serviço e o Swarm tenta manter aquilo vivo.
-Exemplo simples: "n8n com 1 réplica usando a imagem X e conectado à rede Y".
-Erro comum: olhar só o container e ignorar o status do serviço.
-Como validar: rodar `docker service ls` e conferir réplicas no formato `1/1`.
+```text
+Criar VPS
+|-- localizacao -> menor latencia para o publico
+|-- imagem -> Debian atual e estavel
+|-- plano -> CPU/RAM suficientes para estudar sem travar
+|-- rede/IP -> IPv4 e rede privada controlados
+|-- backup -> custo extra menor que perder dados
+\-- nome -> manager01 facilita organizacao no Swarm
 ```
+````
 
 ## Exemplo De HTML Fragmento
 
 ```html
-<section class="section-block" aria-labelledby="fluxo-swarm">
+<section class="section-block decision-map" aria-labelledby="mapa-vps">
   <div class="section-heading">
     <svg class="icon accent-2" aria-hidden="true">
-      <use href="../../assets/icons/infra.svg#docker"></use>
+      <use href="../../assets/icons/infra.svg#vps"></use>
     </svg>
     <div>
-      <p class="eyebrow">[diagrama]</p>
-      <h2 id="fluxo-swarm">Do serviço até o container rodando</h2>
+      <p class="eyebrow">[mapa didatico]</p>
+      <h2 id="mapa-vps">Decisoes que montam a VPS</h2>
     </div>
   </div>
-  <div class="diagram-flow" role="list" aria-label="Fluxo do Swarm">
-    <div class="flow-node" role="listitem">
-      <strong>Service</strong>
-      <span>declara o que deve existir</span>
-    </div>
-    <div class="flow-arrow" aria-hidden="true">-&gt;</div>
-    <div class="flow-node" role="listitem">
-      <strong>Task</strong>
-      <span>tentativa concreta de rodar</span>
-    </div>
-    <div class="flow-arrow" aria-hidden="true">-&gt;</div>
-    <div class="flow-node" role="listitem">
-      <strong>Container</strong>
-      <span>processo vivo em um node</span>
-    </div>
+
+  <div class="decision-grid">
+    <button class="decision-card is-active" type="button" data-decision="imagem">
+      <span class="decision-label">Imagem</span>
+      <strong>Debian 13</strong>
+      <small>pratica atual do Patrick</small>
+    </button>
+    <button class="decision-card" type="button" data-decision="backup">
+      <span class="decision-label">Backup</span>
+      <strong>Ativar</strong>
+      <small>custo extra menor que perder dados</small>
+    </button>
   </div>
 </section>
 ```
@@ -92,14 +97,16 @@ Arquivos criados/alterados:
 - `.../site.js`
 
 Resumo:
-- README explica Swarm sem jargão solto e preserva manager, worker, service, task, rede e rollback.
-- HTML usa fluxo visual e checklist persistido.
+- README explica a aula em linguagem nao tecnica e preserva decisoes de localizacao, imagem, plano, rede, IPv4, backup, SSH e nome da maquina.
+- HTML usa `decision-map`, simulacao de custo e checklist persistido.
 
-Validações:
+Validacoes:
 - node --check site.js: passou
-- dependências externas: nenhuma
-- ícones SVG: `docker`, `portainer`, `vps`, `network`, `healthcheck` encontrados
+- dependencias externas: nenhuma
+- icones SVG: todos encontrados
+- mapa didatico: `decision-map`, porque a aula ensina escolhas operacionais
+- aula original vs pratica atual: explicita
 
-Riscos/pendências:
-- Falta validação do Patrick antes de atualizar índice do módulo.
+Riscos/pendencias:
+- Falta validacao visual do Patrick antes de atualizar indice do modulo.
 ```

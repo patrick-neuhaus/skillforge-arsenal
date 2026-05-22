@@ -1,62 +1,73 @@
 # Pedagogia Para Aulas De Infra
 
-Load quando a aula tiver conceito difícil, transcrição confusa ou risco de simplificação rasa.
+Load quando a aula tiver conceito dificil, transcricao confusa ou risco de simplificacao rasa.
 
-## Princípios
+## Principios
 
-1. **Adulto aprende por utilidade imediata.** Comece pelo problema operacional: o que quebra, atrasa, custa dinheiro ou confunde decisão.
+1. **Adulto aprende por utilidade imediata.** Comece pelo problema operacional: o que quebra, atrasa, custa dinheiro ou confunde decisao.
 2. **Concreto antes do abstrato.** Mostre VPS, container, porta, proxy, DNS, banco, log ou fila antes de definir o conceito formal.
-3. **Densidade sem jargão solto.** Manter termos técnicos é obrigatório; o que muda é explicar o termo na primeira aparição.
-4. **Carga cognitiva controlada.** Uma tela ou seção deve ensinar uma relação por vez: causa -> efeito, entrada -> processo -> saída, erro -> diagnóstico.
-5. **Dupla codificação.** Combine texto curto com diagrama, tabela, timeline ou simulação. O visual precisa representar a mesma ideia do texto.
-6. **Worked example primeiro.** Antes de pedir que o aluno generalize, mostre um exemplo resolvido com sintoma, investigação e decisão.
-7. **Predição, observação, explicação.** Em labs, peça mentalmente: "o que espero ver?", depois "o que vi?", depois "por que isso aconteceu?".
-8. **Prática de recuperação.** Checklist não é decoração; ele força o aluno a lembrar se consegue explicar, diferenciar, validar e decidir.
+3. **Densidade sem jargao solto.** Manter termos tecnicos e obrigatorio; o que muda e explicar o termo na primeira aparicao.
+4. **Carga cognitiva controlada.** Uma tela ou secao deve ensinar uma relacao por vez: causa -> efeito, entrada -> processo -> saida, erro -> diagnostico.
+5. **Dupla codificacao.** Combine texto curto com diagrama, tabela, timeline ou simulacao. O visual precisa representar a mesma ideia do texto.
+6. **Worked example primeiro.** Antes de pedir que o aluno generalize, mostre um exemplo resolvido com sintoma, investigacao e decisao.
+7. **Predicao, observacao, explicacao.** Em labs, peca mentalmente: "o que espero ver?", depois "o que vi?", depois "por que isso aconteceu?".
+8. **Pratica de recuperacao.** Checklist nao e decoracao; ele forca o aluno a lembrar se consegue explicar, diferenciar, validar e decidir.
 
-## Tradução Técnica Sem Perder Conteúdo
+## Mapa Visual Correto
 
-Use este padrão para cada termo importante:
+O mapa visual precisa combinar com a tarefa mental:
+
+- Se o aluno precisa escolher, use `decision-map`.
+- Se o aluno precisa entender relacoes simples, use `mind-map`.
+- Se o aluno precisa comparar conceitos ou dependencias, use `concept-map`.
+- Se o aluno precisa seguir uma sequencia ou topologia, use `diagram-flow`.
+
+Um mapa ruim aumenta carga cognitiva. Um bom mapa reduz a pergunta mental do aluno para uma frase: "qual opcao eu escolho?", "quem depende de quem?", "qual passo vem agora?".
+
+## Traducao Tecnica Sem Perder Conteudo
+
+Use este padrao para cada termo importante:
 
 ```text
 Termo: Docker Swarm
-O que é: modo do Docker para coordenar containers em mais de uma máquina.
-Por que importa: permite rodar serviços com réplica, rede e atualização controlada.
-Erro comum: achar que Swarm é só "subir vários containers".
+O que e: modo do Docker para coordenar containers em mais de uma maquina.
+Por que importa: permite rodar servicos com replica, rede e atualizacao controlada.
+Erro comum: achar que Swarm e so "subir varios containers".
 Como validar: conferir nodes, services, tasks e logs.
 ```
 
-## Sequência Didática Recomendada
+## Sequencia Didatica Recomendada
 
-1. Situação real: "o que acontece hoje sem isso?"
-2. Conceito central: "qual nome técnico resolve essa confusão?"
-3. Peças envolvidas: "quem conversa com quem?"
+1. Situacao real: "o que acontece hoje sem isso?"
+2. Conceito central: "qual nome tecnico resolve essa confusao?"
+3. Pecas envolvidas: "quem conversa com quem?"
 4. Caminho feliz: "como deveria funcionar?"
 5. Erro comum: "onde iniciantes quebram?"
-6. Validação: "que sinal prova que funcionou?"
-7. Decisão prática: "quando usar, esperar, refazer ou não mexer?"
+6. Validacao: "que sinal prova que funcionou?"
+7. Decisao pratica: "quando usar, esperar, refazer ou nao mexer?"
 
 ## Linguagem
 
 Prefira:
 
-- "porta é o número por onde um serviço escuta conexões";
-- "proxy reverso recebe a visita primeiro e decide para qual aplicação mandar";
-- "volume é onde o container guarda dado que precisa sobreviver";
-- "DNS é a agenda que aponta um nome para um endereço".
+- "porta e o numero por onde um servico escuta conexoes";
+- "proxy reverso recebe a visita primeiro e decide para qual aplicacao mandar";
+- "volume e onde o container guarda dado que precisa sobreviver";
+- "DNS e a agenda que aponta um nome para um endereco".
 
 Evite:
 
-- "infra resiliente e escalável" sem dizer qual falha ela aguenta;
-- "orquestração" sem mostrar manager, worker, service ou task;
-- "observabilidade" sem citar log, métrica, alerta ou healthcheck;
-- analogia longa que substitui o conceito técnico.
+- "infra resiliente e escalavel" sem dizer qual falha ela aguenta;
+- "orquestracao" sem mostrar manager, worker, service ou task;
+- "observabilidade" sem citar log, metrica, alerta ou healthcheck;
+- analogia longa que substitui o conceito tecnico.
 
-## Critério De Qualidade
+## Criterio De Qualidade
 
-Uma explicação passa quando o aluno consegue:
+Uma explicacao passa quando o aluno consegue:
 
 - repetir o conceito sem decorar frase;
-- apontar qual peça entra e qual peça sai;
+- apontar qual peca entra e qual peca sai;
 - reconhecer um erro comum no log, tela ou comando;
 - executar ou simular um teste pequeno;
-- decidir o próximo passo operacional.
+- decidir o proximo passo operacional.
