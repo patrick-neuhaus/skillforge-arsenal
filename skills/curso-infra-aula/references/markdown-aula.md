@@ -45,7 +45,7 @@ Use quando a aula antiga divergir do que Patrick esta fazendo agora.
 - Por que mudou: ...
 - Regra para seguir hoje: ...
 
-## Mapa didatico
+## Mapa didatico principal
 
 Tipo: `decision-map` | `mind-map` | `concept-map` | `diagram-flow`
 
@@ -133,6 +133,8 @@ Escolha o tipo pelo objetivo de aprendizagem:
 - `diagram-flow`: quando a aula mostra sequencia, topologia, pipeline, rede ou causa e efeito.
 
 Nao force `mind-map` em aula operacional. Se o aluno precisa decidir, use `decision-map`.
+
+Cada aula tem um unico mapa didatico principal. Se precisar de mais visual, crie diagramas auxiliares em secoes especificas, sem chamar todos de mapa principal.
 
 ## Aula Antiga Vs Pratica Atual
 

@@ -33,7 +33,7 @@ Criterio para multipagina: mais de um grande eixo conceitual, muitos labs indepe
 
 1. `hero`: comando mental, titulo, subtitulo, modulo, resultado e risco.
 2. `summary-60s`: tres pontos que o aluno precisa lembrar.
-3. `mapa-didatico`: mapa de decisao, mapa mental, mapa conceitual ou fluxo, conforme a aula.
+3. `mapa-didatico`: um unico mapa principal da aula, conforme o raciocinio dominante.
 4. `concept-list`: termos definidos sem jargao solto.
 5. `lab-principal`: passos verificaveis e resultado esperado.
 6. `diagram-flow`: fluxo visual, topologia ou dependencia.
@@ -43,7 +43,7 @@ Criterio para multipagina: mais de um grande eixo conceitual, muitos labs indepe
 
 ## Escolha Do Mapa Didatico
 
-Nao existe um unico mapa padrao para todas as aulas. Escolha pelo que o aluno precisa internalizar.
+Nao existe um unico tipo de mapa padrao para todas as aulas. Mas existe uma regra fixa: **uma aula tem um mapa didatico principal**. Escolha pelo que o aluno precisa internalizar.
 
 | Tipo | Use quando | Exemplo |
 |---|---|---|
@@ -53,6 +53,8 @@ Nao existe um unico mapa padrao para todas as aulas. Escolha pelo que o aluno pr
 | `diagram-flow` | A aula mostra sequencia, topologia ou causa e efeito | request -> Traefik -> app -> banco -> logs |
 
 `decision-map` e o padrao para aulas de configuracao, compra, provisionamento, seguranca e operacao, porque o aluno precisa decidir e entender o custo da decisao.
+
+Depois do mapa principal, a pagina pode ter diagramas auxiliares. Eles devem explicar apenas uma parte do conteudo: rede, request, custo, deploy, backup, rollback, logs ou comparacao. Se o diagrama auxiliar repetir a funcao do mapa principal, remova.
 
 ## Interatividade Que Paga Aluguel
 

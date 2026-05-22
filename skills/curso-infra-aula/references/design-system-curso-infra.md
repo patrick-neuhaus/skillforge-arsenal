@@ -65,7 +65,7 @@ Opcionais:
 
 ## Mapa Didatico
 
-Toda aula precisa de um mapa didatico, mas o tipo muda conforme o raciocinio:
+Toda aula precisa de um mapa didatico principal, mas o tipo muda conforme o raciocinio:
 
 - `decision-map`: decisao operacional, tradeoff, versao, preco, regiao, SSH, backup, nome, plano, habilitar/desabilitar recurso.
 - `mind-map`: relacao simples de conceitos ao redor de um tema.
@@ -73,6 +73,8 @@ Toda aula precisa de um mapa didatico, mas o tipo muda conforme o raciocinio:
 - `diagram-flow`: sequencia, topologia, pipeline, rede ou causa e efeito.
 
 Regra: aulas de VPS, provedor, Docker, Swarm, seguranca, backup, DNS, deploy e operacao quase sempre comecam em `decision-map`, porque o aluno precisa escolher e assumir consequencia.
+
+Limite: uma aula tem um unico mapa principal. Diagramas auxiliares sao permitidos depois, desde que tenham funcao estreita e diferente: fluxo de rede, custo, deploy, backup, logs ou comparacao.
 
 ## Icones
 

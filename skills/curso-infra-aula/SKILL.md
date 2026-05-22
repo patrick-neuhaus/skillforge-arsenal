@@ -49,7 +49,7 @@ Curso Infra Aula Progress:
   - [ ] 3.2 Explicar todo termo tecnico na primeira aparicao
   - [ ] 3.3 Preservar comandos, versoes, riscos, exemplos e decisoes tecnicas importantes
   - [ ] 3.4 Incluir problema real, conceito, exemplo, erro comum, validacao e conclusao pratica
-  - [ ] 3.5 Escolher mapa didatico: `decision-map`, `mind-map`, `concept-map` ou `diagram-flow`
+  - [ ] 3.5 Escolher um mapa didatico principal: `decision-map`, `mind-map`, `concept-map` ou `diagram-flow`
 - [ ] Step 4: GATE validar README
   - [ ] 4.1 Para aula nova/importante, apresentar resumo das mudancas e pedir validacao antes do HTML
   - [ ] 4.2 Se Patrick liberar direto, registrar que o HTML foi gerado a partir de README ainda nao validado
@@ -158,12 +158,16 @@ O HTML e uma revisao visual do README, nao uma landing page. A primeira tela dev
 
 Use os componentes existentes: `terminal-status`, `hero-prompt`, `summary-60s`, `mapa-didatico`, `concept-list`, `lab-steps`, `diagram-flow`, `checklist`, `recap`, `source-box`. Use componentes opcionais quando pagarem aluguel pedagogico: `command-block`, `risk-callout`, `compare-grid`, `timeline`, `metric-strip`.
 
-Escolha o mapa pelo raciocinio da aula:
+Cada aula tem um unico mapa didatico principal. Ele responde: "qual estrutura mental eu preciso guardar desta aula?"
+
+Escolha o mapa principal pelo raciocinio da aula:
 
 - `decision-map`: escolha operacional, tradeoff, configuracao, preco, versao, regiao, SSH, nome de maquina.
 - `mind-map`: relacao simples entre conceitos, sem decisao forte.
 - `concept-map`: dependencia, contraste ou relacao nomeada entre conceitos.
 - `diagram-flow`: sequencia, topologia, pipeline, rede ou causa e efeito.
+
+Pode haver diagramas auxiliares depois do mapa principal, mas eles nao competem com ele. Use auxiliares apenas para explicar uma parte especifica: fluxo de rede, custo, sequencia de deploy, request, backup, rollback ou comparacao.
 
 Interatividade precisa ensinar:
 
@@ -219,6 +223,7 @@ Entregue: arquivos criados/alterados, resumo, validacoes, riscos/pendencias e pr
 - Conteudo tecnico perdido em nome de linguagem simples.
 - Transcricao colada com cortes minimos.
 - `mind-map` forcado em aula que e decisao operacional.
+- Dois ou mais mapas principais competindo na mesma aula.
 - Divergencia entre aula antiga e pratica atual escondida ou tratada como erro do professor.
 - Home, curso ou modulo ricos demais antes de existir conteudo suficiente.
 - Landing page marketing, hero decorativo ou promessa vaga.

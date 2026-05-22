@@ -9,8 +9,9 @@ Load antes de entregar arquivos de aula.
 - Ha problema real, conceito, exemplo, erro comum, validacao e conclusao pratica.
 - A transcricao nao foi copiada literalmente.
 - Comandos, portas, paths, versoes, servicos e riscos foram preservados quando existiam.
-- O mapa didatico combina com a aula: `decision-map`, `mind-map`, `concept-map` ou `diagram-flow`.
+- Existe um unico mapa didatico principal e ele combina com a aula: `decision-map`, `mind-map`, `concept-map` ou `diagram-flow`.
 - Se houver decisao operacional, `decision-map` aparece no README/HTML ou ha justificativa clara.
+- Diagramas auxiliares, se existirem, explicam partes diferentes e nao competem com o mapa principal.
 - Se a aula antiga divergir da pratica atual do Patrick, a divergencia esta explicita.
 - Precos antigos aparecem como contexto historico, nao como preco atual, salvo se verificados no painel atual.
 - Nao ha aviso externo ou justificativa de uso sem pedido explicito.
