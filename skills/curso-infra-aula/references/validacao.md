@@ -68,7 +68,24 @@ Teste pelo menos:
 - 1280 px: leitura não estica demais;
 - reduced motion: página mantém estado final sem animação essencial.
 
-Use Browser/Playwright quando disponível. Se não usar, registre que a validação visual foi manual/checklist.
+Ordem fixa para validação visual:
+
+1. Use Codex Browser/Preview quando a sessão expuser ferramenta callable de abrir página/screenshot.
+2. Se a ferramenta não aparecer depois de uma busca objetiva, use Chrome local em modo headless com screenshot. Não rode uma peregrinação por Playwright.
+3. Playwright só entra se já estiver instalado no projeto ou no runtime Node disponível. Não instale dependência só para validar aula estática.
+4. Gere pelo menos um screenshot mobile e um desktop.
+5. Se o screenshot indicar possível estouro, meça `document.documentElement.scrollWidth` contra `window.innerWidth` por Chrome DevTools Protocol ou ajuste CSS e gere novo screenshot.
+6. No relatório, declare o método usado: Codex Browser/Preview, Chrome headless ou validação manual.
+
+Comando base no Windows quando cair para Chrome headless:
+
+```powershell
+$chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+$page = "C:\caminho\da\aula\index.html"
+$uri = ([Uri]$page).AbsoluteUri
+& $chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=390,1200 --screenshot="$env:TEMP\curso-infra-mobile.png" $uri
+& $chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1365,1100 --screenshot="$env:TEMP\curso-infra-desktop.png" $uri
+```
 
 ## Gate De Índices
 
