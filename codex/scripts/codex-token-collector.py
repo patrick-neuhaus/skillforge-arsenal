@@ -1,8 +1,25 @@
-"""
-Codex token collector for claude-token-tracker.
+"""Codex token collector for claude-token-tracker.
 
-Reads ~/.codex/sessions/**/*.jsonl, extracts new token_count events, and sends
-one webhook entry per new last_token_usage event with source="codex".
+Reads JSONL sessions from ~/.codex/sessions/**/*.jsonl, dedups via state file,
+posts token usage to the claude-token-tracker webhook with source="codex".
+One webhook entry per new last_token_usage event.
+
+Env vars:
+  TOKEN_TRACKER_WEBHOOK         URL do webhook (default: http://localhost:3002/api/webhook/track-tokens)
+  TOKEN_TRACKER_TOKEN           Token de autenticacao (sem ele, server pode rejeitar)
+  CODEX_HOME                    Override do ~/.codex root
+  CODEX_TOKEN_COLLECTOR_STATE   Override do state file path
+
+CLI:
+  --dry-run            Print payloads JSON, sem HTTP send
+  --limit N            Cap N entries por run (0 = sem limite)
+  --watch              Loop infinito polling JSONLs novos
+  --interval N         Sleep N segundos entre runs em watch (default 2.0, min 0.5)
+  --profile            Print timing/skip stats em stderr
+
+State file: ~/.codex/token-collector-state.json (auto-criado).
+Backward-compat: chaves "<filepath>" -> int (line_no) + chave "__mtime" -> dict[filepath, float]
+(Wave 6 cache de mtime pra skipar files inalterados).
 """
 
 from __future__ import annotations
@@ -14,6 +31,7 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+import urllib.error
 from urllib.request import Request, urlopen
 
 
@@ -28,7 +46,12 @@ def state_path() -> Path:
     return Path(os.environ.get("CODEX_TOKEN_COLLECTOR_STATE", codex_home() / "token-collector-state.json"))
 
 
-def load_state() -> dict[str, int]:
+def load_state() -> dict:
+    """Carrega state file. Schema retrocompat:
+      - chaves "filepath" -> int (line_no processada)  [formato antigo]
+      - chave "__mtime"   -> dict[filepath, float] (mtime ao processar)  [Wave 6]
+    Files SEM entrada em __mtime sao processados normal (sem skip).
+    """
     path = state_path()
     if not path.exists():
         return {}
@@ -38,7 +61,7 @@ def load_state() -> dict[str, int]:
         return {}
 
 
-def save_state(state: dict[str, int]) -> None:
+def save_state(state: dict) -> None:
     path = state_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(state, indent=2, sort_keys=True), encoding="utf-8")
@@ -177,17 +200,61 @@ def send(payload: dict, webhook: str, token: str) -> None:
     if token:
         headers["X-Webhook-Token"] = token
     req = Request(webhook, data=body, headers=headers, method="POST")
-    with urlopen(req, timeout=10) as response:
-        response.read()
+    # Defensive throttle — 50ms entre envios = max 1200/min, well below 120/min limit
+    # mesmo se loopback skip falhar no server.
+    time.sleep(0.05)
+    try:
+        with urlopen(req, timeout=10) as response:
+            response.read()
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            sys.stderr.write(f"[collector] 429 rate limited. Sleeping 60s...\n")
+            time.sleep(60)
+            # 1 retry inline
+            with urlopen(req, timeout=10) as response:
+                response.read()
+            return
+        raise
 
 
-def collect_once(webhook: str, token: str, dry_run: bool = False, limit: int = 0) -> int:
+def collect_once(webhook: str, token: str, dry_run: bool = False, limit: int = 0, profile: bool = False) -> int:
+    """Collect new token events.
+
+    Perf: skipa arquivos cujo mtime nao mudou desde ultima execucao (Wave 6 fix).
+    Cache key em state["__mtime"][filepath] = mtime ao final do scan anterior.
+    """
+    t0 = time.time()
     state = load_state()
-    sent = 0
+    if not isinstance(state, dict):
+        state = {}
+    mtime_cache = state.get("__mtime") if isinstance(state.get("__mtime"), dict) else {}
 
-    for file in session_files():
+    sent = 0
+    skipped_mtime = 0
+    scanned = 0
+
+    files = session_files()
+    t_files = time.time()
+
+    for file in files:
         key = str(file)
-        start = int(state.get(key, 0))
+        # Skip se mtime nao mudou (file processado completo na run anterior).
+        try:
+            current_mtime = file.stat().st_mtime
+        except OSError:
+            current_mtime = None
+
+        cached_mtime = mtime_cache.get(key)
+        if (
+            cached_mtime is not None
+            and current_mtime is not None
+            and current_mtime <= cached_mtime
+        ):
+            skipped_mtime += 1
+            continue
+
+        scanned += 1
+        start = int(state.get(key, 0)) if isinstance(state.get(key), int) else 0
         try:
             entries, last_line = extract_new_entries(file, start)
         except OSError as exc:
@@ -205,11 +272,28 @@ def collect_once(webhook: str, token: str, dry_run: bool = False, limit: int = 0
 
         if not dry_run:
             state[key] = last_line
+            if current_mtime is not None:
+                mtime_cache[key] = current_mtime
         if limit and sent >= limit:
             break
 
     if not dry_run:
+        state["__mtime"] = mtime_cache
         save_state(state)
+
+    if profile:
+        t_end = time.time()
+        total_files = len(files)
+        print(
+            f"[profile] total_files={total_files} scanned={scanned} skipped_mtime={skipped_mtime} "
+            f"sent={sent} list_glob={(t_files - t0):.3f}s process={(t_end - t_files):.3f}s "
+            f"total={(t_end - t0):.3f}s",
+            file=sys.stderr,
+        )
+
+    # Wave 7 fix (A4 P3-2): print dentro de collect_once pra cobrir watch mode.
+    # Antes ficava em main() apos o return — unreachable quando --watch ativo.
+    print(f"entries={'printed' if dry_run else 'sent'}:{sent}")
     return sent
 
 
@@ -219,6 +303,7 @@ def main() -> int:
     parser.add_argument("--limit", type=int, default=0, help="Max entries to send/print; 0 means no limit.")
     parser.add_argument("--watch", action="store_true", help="Run continuously and send new Codex token events.")
     parser.add_argument("--interval", type=float, default=2.0, help="Watch polling interval in seconds.")
+    parser.add_argument("--profile", action="store_true", help="Print timing/skip stats to stderr.")
     args = parser.parse_args()
 
     webhook = os.environ.get("TOKEN_TRACKER_WEBHOOK", DEFAULT_WEBHOOK)
@@ -227,13 +312,12 @@ def main() -> int:
     if args.watch:
         while True:
             try:
-                collect_once(webhook, token, dry_run=False, limit=0)
+                collect_once(webhook, token, dry_run=False, limit=0, profile=args.profile)
             except Exception as exc:
                 print(f"watch error: {exc}", file=sys.stderr)
             time.sleep(max(args.interval, 0.5))
 
-    sent = collect_once(webhook, token, dry_run=args.dry_run, limit=args.limit)
-    print(f"entries={'printed' if args.dry_run else 'sent'}:{sent}")
+    collect_once(webhook, token, dry_run=args.dry_run, limit=args.limit, profile=args.profile)
     return 0
 
 
