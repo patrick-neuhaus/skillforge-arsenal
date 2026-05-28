@@ -32,13 +32,31 @@ if (-not (Test-Path -LiteralPath $scriptPath)) {
     exit 1
 }
 
-$python = (Get-Command python -ErrorAction SilentlyContinue).Source
-if (-not $python) {
-    $python = (Get-Command py -ErrorAction SilentlyContinue).Source
-}
-if (-not $python) {
-    Write-Error "Python not found in PATH."
-    exit 1
+# 27/05/2026: usar pythonw.exe (Python sem console window) em vez de python.exe
+# via PowerShell wrapper. Dois problemas resolvidos:
+#  (1) Console flicker: powershell.exe + -WindowStyle Hidden ainda pisca janela
+#      por milissegundos em cada run. pythonw.exe e GUI subsystem, zero console.
+#  (2) NativeCommandError exit 1: PowerShell 5.1 envenena exit code quando
+#      script Python escreve stderr (--profile flag por exemplo). Cada linha
+#      stderr vira ErrorRecord, $LASTEXITCODE final = 1 mesmo Python OK.
+#      Documentado em ~/.claude/rules/windows-shell-prefs.md.
+# Solucao: action chama pythonw.exe direto, sem wrapper PowerShell.
+$pythonw = (Get-Command pythonw -ErrorAction SilentlyContinue).Source
+if (-not $pythonw) {
+    # Fallback: derivar pythonw do python.exe path (mesmo dir)
+    $python = (Get-Command python -ErrorAction SilentlyContinue).Source
+    if (-not $python) {
+        $python = (Get-Command py -ErrorAction SilentlyContinue).Source
+    }
+    if (-not $python) {
+        Write-Error "Python not found in PATH."
+        exit 1
+    }
+    $pythonw = Join-Path (Split-Path $python -Parent) "pythonw.exe"
+    if (-not (Test-Path -LiteralPath $pythonw)) {
+        Write-Error "pythonw.exe not found at $pythonw. Install Python with GUI launcher."
+        exit 1
+    }
 }
 
 # Save webhook config to user env if provided. Scheduled task (LogonType=InteractiveToken)
@@ -52,23 +70,20 @@ if ($WebhookToken) {
     Write-Host "TOKEN_TRACKER_TOKEN saved to user env (not embedded in task arg)."
 }
 
-# Argument NAO contem token. Backtick-quote escape pra path com espaco.
-# ExecutionPolicy Bypass: necessario porque task roda sem perfil interativo
-# (S4U + sem profile). Sem Bypass, scripts nao-signed falham com
-# UnauthorizedAccess. Trade-off: scripts maliciosos rodariam, mitigado por:
-#  (1) script invocado e arquivo local do repo (PSScriptRoot)
-#  (2) lockfile previne re-spawn concorrente
-#  (3) audit-only env (nao tem side-effect destrutivo)
-$argument = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command & `"$python`" `"$scriptPath`""
+# Action chama pythonw.exe direto. Sem PowerShell wrapper, sem console flicker,
+# sem NativeCommandError envenamento de exit code.
+# Argument = caminho do script entre aspas (acomoda spaces no path do user).
+$argument = "`"$scriptPath`""
 
-$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument $argument
+$action = New-ScheduledTaskAction -Execute $pythonw -Argument $argument
 $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 1) -RepetitionDuration ([TimeSpan]::FromDays(3650))
 
-# Wave 3 hardening (A5 P1-4):
-#  - LogonType=S4U: roda como user-no-password, tolera logoff/session lock.
-#    InteractiveToken (default) falha 0x80070520 quando user logged off.
-#  - StartWhenAvailable: recupera missed runs (ex: maquina dormindo).
-$principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType S4U
+# 27/05/2026: LogonType=Interactive (revertido de S4U).
+# S4U nao herda env vars do user profile (HKCU\Environment) confiavelmente.
+# Resultado: task rodava sem TOKEN_TRACKER_TOKEN, retornava exit 1.
+# Interactive herda env via user logon session. Trade-off: task so roda quando
+# user logged in (= claude-token-tracker e single-user local de qualquer jeito).
+$principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
 $settings = New-ScheduledTaskSettingsSet `
     -AllowStartIfOnBatteries `
     -DontStopIfGoingOnBatteries `
