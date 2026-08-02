@@ -1,0 +1,2 @@
+prefix_rule(pattern=["C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "-Command", "cmd /d /c forfiles /P \"%USERPROFILE%\\.claude\\projects\" /S /D -15 /C \"cmd /c echo @fdate @ftime @fsize @path\""], decision="allow")
+prefix_rule(pattern=["C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "-Command", "cmd /d /c type \"C:\\Users\\Patrick Neuhaus\\.codex\\attachments\\3fa45ac6-5030-422b-a993-f197358822d9\\pasted-text.txt\""], decision="allow")

@@ -69,6 +69,8 @@ Se o usuario ja deu URL, destino e prints, siga sem perguntar.
 
 Use o Browser plugin/MCP disponivel para olhar a tela. Prefira sinais visiveis do curso a suposicoes de URL.
 
+Se a captura usar Windows, browser autenticado ou workers por Claude/Codex CLI, carregue `references/windows-cli-capture-playbook.md` antes do discovery tecnico.
+
 Nao assuma que a rota visual e a melhor. Plataformas diferentes expoem conteudo de formas diferentes; escolha a rota pela evidencia da plataforma.
 
 Mapeie:
